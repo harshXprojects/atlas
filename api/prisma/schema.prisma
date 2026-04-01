@@ -1,0 +1,50 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model CloudAccount {
+  id        String   @id @default(uuid())
+  name      String
+  provider  String
+  createdAt DateTime @default(now())
+
+  resources Resource[]
+}
+
+model Resource {
+  id           String   @id @default(uuid())
+  cloudId      String
+  type         String
+  name         String
+  region       String
+  tags         Json?
+  createdAt    DateTime @default(now())
+
+  cloudAccount CloudAccount @relation(fields: [cloudId], references: [id])
+  ownership    Ownership?
+  findings     Finding[]
+}
+
+model Ownership {
+  id            String @id @default(uuid())
+  resourceId    String @unique
+  businessOwner String?
+  techOwner     String?
+
+  resource Resource @relation(fields: [resourceId], references: [id])
+}
+
+model Finding {
+  id         String   @id @default(uuid())
+  resourceId String
+  type       String
+  severity   String
+  message    String
+  createdAt  DateTime @default(now())
+
+  resource Resource @relation(fields: [resourceId], references: [id])
+}
